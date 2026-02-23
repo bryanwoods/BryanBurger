@@ -14,31 +14,32 @@ class BryanBurgerMain:
     self.height = height
     """Create the Screen"""
     self.screen = pygame.display.set_mode((self.width, self.height))
+    self.clock = pygame.time.Clock()
 
   def MainLoop(self):
     """This is the Main Loop of the Game"""
     """Load All of our Sprites"""
     self.LoadSprites();
 
-    """Tell pygame to keep sending up keystrokes when
-    they are held down"""
-    pygame.key.set_repeat(500, 30)
-
     """Create the background"""
     self.background = pygame.Surface(self.screen.get_size())
     self.background = self.background.convert()
     self.background.fill((0, 0, 0))
 
-    while 1:
+    while True:
       for event in pygame.event.get():
         if event.type == pygame.QUIT:
           sys.exit()
-        elif event.type == KEYDOWN:
-          if ((event.key == K_RIGHT)
-          or (event.key == K_LEFT)
-          or (event.key == K_UP)
-          or (event.key == K_DOWN)):
-            self.bryan.move(event.key)
+
+      keys = pygame.key.get_pressed()
+      if keys[K_RIGHT]: 
+        self.bryan.move(K_RIGHT) 
+      if keys[K_LEFT]: 
+        self.bryan.move(K_LEFT) 
+      if keys[K_UP]: 
+        self.bryan.move(K_UP) 
+      if keys[K_DOWN]: 
+        self.bryan.move(K_DOWN)
 
       """Check for collision"""
       lstCols = pygame.sprite.spritecollide(self.bryan
@@ -56,17 +57,18 @@ class BryanBurgerMain:
                               , 1, (255, 0, 0))
         else:
           text = font.render("OMGZ SO GOOD!!!!", 1, (255, 0, 0))
-        textpos = text.get_rect(centerx=self.background.get_width() / 2)
+        textpos = text.get_rect(centerx=self.background.get_width() // 2)
         self.screen.blit(text, textpos)
 
       self.burger_sprites.draw(self.screen)
       self.bryan_sprites.draw(self.screen)
       pygame.display.flip()
+      self.clock.tick(60)
 
   def LoadSprites(self):
     """Load the sprites that we need"""
     self.bryan = Bryan()
-    self.bryan_sprites = pygame.sprite.RenderPlain((self.bryan))
+    self.bryan_sprites = pygame.sprite.Group(self.bryan)
 
     """figure out how many burgers we can display"""
     nNumHorizontal = int(self.width / 64)
